@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExpoFP live demo plan — embedded view</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  html, body { height: 100%; margin: 0; background: #fff; }
+  #floorplan { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<!--
+  Integration proof for the ASDA-2027 prototype.
+  This page loads ExpoFP's public demo event with ExpoFP's official JavaScript SDK
+  (https://js-sdk.expofp.com/) and reports to the app shell around it. In the production
+  app the same calls are made through ExpoFP's native iOS / Android / React Native SDKs,
+  pointed at the ASDA 2027 event instead of the demo event.
+-->
+<div id="floorplan"></div>
+<script type="module">
+const target = location.origin === 'null' ? '*' : location.origin;
+const say = (type, data = {}) => parent.postMessage({ source: 'asda-expofp', type, ...data }, target);
+try {
+  const { load } = await import('https://demo.expofp.com/floorplan.js');
+  const fp = await load({
+    element: document.querySelector('#floorplan'),
+    onBoothClick: e => say('booth', { name: e && e.target ? e.target.name : '' }),
+    onDetails: e => say('details', { kind: e ? e.type : '', name: e ? e.name : '', booths: e ? e.boothsNames : [] })
+  });
+  if (fp.ready) await fp.ready;
+  window.fp = fp;
+  const booths = fp.boothsList();
+  const boothName = new Map(booths.map(b => [b.id, b.name]));
+  const exhibitors = fp.exhibitorsList()
+    .map(x => ({ name: x.name, booth: (x.booths || []).map(i => boothName.get(i)).filter(Boolean)[0] || '' }))
+    .filter(x => x.name)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  say('ready', {
+    eventId: fp.eventId || 'demo',
+    exhibitors: exhibitors.slice(0, 300),
+    exhibitorCount: exhibitors.length,
+    boothCount: booths.length,
+    categoryCount: fp.categoriesList().length
+  });
+} catch (err) {
+  say('error', { message: String((err && err.message) || err) });
+}
+</script>
+</body>
+</html>

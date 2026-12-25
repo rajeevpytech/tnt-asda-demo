@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASDA 2027 app prototype</title>
+<meta name="claude:search" content="An interactive prototype of a white-label ASDA 2027 event app for iOS and Android, prepared by PyTech Digital. A phone frame runs a clickable app with a home screen, zoomable floor plan with directions, exhibitor directory, agenda, saved items and a sample visitor badge, plus an ExpoFP live floor-plan mode. Sample data only; not an official ASDA app.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Interactive prototype of a white-label ASDA 2027 event app, prepared by PyTech Digital. Sample data; not an official app.">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232c3f9e'/%3E%3Cpath d='M20 44 32 18l12 26h-6l-2-5H28l-2 5zm10-10h4l-2-5.500z' fill='white'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-display:swap;font-weight:100 800;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2')}
+
+:root{
+  color-scheme:dark; /* event-app world: ASDA royal blue on deep navy, theme colours per exhibition sector. Layout: guide | phone | how-it-works */
+  --rb:34px; --s:1; --tabh:82px; --stat:54px;
+  --bg:#070b18; --s1:#0e1529; --s2:#141d37; --s3:#1c2849; --line:rgba(150,178,255,.14); --line2:rgba(150,178,255,.28);
+  --ink:#eef2ff; --mut:#96a3c7; --dim:#627097; --pri:#4b6bff; --pri2:#8ea2ff; --navy:#2c3f9e; --red:#ff4d5e; --ok:#4ade80; --amber:#ffb547;
+  --ui:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --display:Archivo,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#04060d;color:var(--ink);font:400 15px/1.45 var(--ui);-webkit-font-smoothing:antialiased;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3,h4,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #7df0ff;outline-offset:2px;border-radius:8px}
+
+/* page chrome (outside the phone) */
+.ribbon{height:var(--rb);flex:none;display:flex;align-items:center;justify-content:center;gap:16px;padding-inline:14px;background:#0a0e1c;border-bottom:1px solid var(--line);font-size:.76rem;color:#c5cfee;white-space:nowrap}
+.ribbon b{color:#fff}.ribbon i{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}
+.ribbon a{color:var(--amber);font-weight:600;text-decoration:none}
+.ribbon .r-short{display:none}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,350px) auto minmax(250px,350px);gap:clamp(24px,4.5vw,84px);align-items:center;justify-content:center;padding:14px clamp(16px,3vw,48px);position:relative;isolation:isolate}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(52vw 60vh at 50% 46%,rgba(60,96,255,.28),transparent 66%),radial-gradient(40vw 40vh at 4% 0%,rgba(44,63,158,.38),transparent 60%),radial-gradient(40vw 40vh at 100% 100%,rgba(45,212,191,.10),transparent 60%)}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(150,178,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,178,255,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%)}
+.side{max-height:100%;overflow:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.wm{font:900 1.25rem/1 var(--display);font-stretch:125%;letter-spacing:.02em;display:inline-flex;align-items:flex-start;gap:5px}
+.wm sup{font:700 .58rem/1 var(--mono);letter-spacing:.08em;padding:3px 5px;border-radius:5px;background:var(--pri);color:#fff;margin-top:1px}
+.s-brand{display:flex;align-items:center;gap:12px}
+.s-tag{font:500 .62rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,181,71,.45);padding:5px 9px;border-radius:999px}
+.side h1{font:800 clamp(1.7rem,2.5vw,2.5rem)/1.03 var(--display);font-stretch:125%;letter-spacing:-.02em;margin:22px 0 14px}
+.side h1 em{font-style:normal;background:linear-gradient(92deg,#8ea2ff,#5fe0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-lede{color:#b8c3e4;font-size:.95rem;line-height:1.55}
+.side h2{font:500 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--pri2);margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.side h2::before{content:"";width:22px;height:1px;background:currentColor}
+.os{display:inline-flex;margin-top:20px;padding:4px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.03)}
+.os button{height:34px;padding:0 16px;border-radius:999px;font-size:.84rem;font-weight:600;color:var(--mut);transition:.2s}
+.os button.on{background:#fff;color:#070b18}
+.try{display:grid;gap:8px;counter-reset:t}
+.try button{width:100%;display:grid;grid-template-columns:30px 1fr 18px;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);text-align:left;transition:.25s var(--ease)}
+.try button::before{counter-increment:t;content:counter(t);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 .74rem var(--mono);background:var(--s3);color:#cfd8ff}
+.try button:hover{border-color:var(--pri2);background:rgba(75,107,255,.12);transform:translateX(4px)}
+.try b{display:block;font-size:.9rem;font-weight:600}.try span{display:block;font-size:.76rem;color:var(--mut)}
+.try svg{color:var(--dim)}
+.flow{display:grid;gap:0;position:relative}
+.flow li{position:relative;padding:0 0 18px 34px}
+.flow li::before{content:"";position:absolute;left:7px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 4px rgba(75,107,255,.22)}
+.flow li::after{content:"";position:absolute;left:11.5px;top:20px;bottom:0;width:1px;background:var(--line2)}
+.flow li:last-child::after{display:none}.flow li:last-child{padding-bottom:0}
+.flow b{display:block;font-size:.92rem;font-weight:600}.flow span{display:block;font-size:.8rem;color:var(--mut);margin-top:2px;line-height:1.45}
+.qr-box{display:flex;align-items:center;gap:14px;margin-top:22px;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+.qr-box #qr{width:92px;height:92px;border-radius:10px;background:#fff;padding:7px;flex:none}
+.qr-box #qr svg{width:100%;height:100%}
+.qr-box b{display:block;font-size:.9rem}.qr-box span{display:block;font-size:.78rem;color:var(--mut);margin-top:3px}
+.s-foot{margin-top:18px;font-size:.72rem;color:var(--dim);line-height:1.5}
+.s-foot a{color:#b9c6f2}
+
+/* phone */
+.phone-wrap{width:calc(414px*var(--s));height:calc(868px*var(--s));position:relative}
+.phone{width:414px;height:868px;transform:scale(var(--s));transform-origin:0 0;border-radius:64px;padding:12px;background:linear-gradient(145deg,#2a3148,#0d111f 40%,#232a40);box-shadow:0 0 0 1.500px #3a4366,0 60px 120px -30px rgba(0,0,0,.9),0 0 140px -20px rgba(75,107,255,.45);position:relative}
+.screen{width:100%;height:100%;border-radius:52px;overflow:hidden;overflow:clip;position:relative;background:var(--bg)}
+.island{position:absolute;top:23px;left:50%;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#000;z-index:90}
+.status{position:absolute;inset:0 0 auto 0;height:var(--stat);z-index:80;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 9px 36px;font:600 15.500px/1 var(--ui);pointer-events:none}
+.status .r{display:flex;align-items:center;gap:6px}
+.app{position:absolute;inset:var(--stat) 0 0 0;overflow:hidden;overflow:clip}
+[data-os=android] .phone{border-radius:44px}[data-os=android] .screen{border-radius:34px}
+[data-os=android] .island{width:14px;height:14px;margin-left:-7px;top:26px;border-radius:50%}
+[data-os=android]{--stat:46px;--tabh:76px}
+[data-os=android] .status{padding:0 24px 8px 26px;font-size:14px;font-weight:500}
+
+/* app: shared */
+.view{position:absolute;inset:0 0 var(--tabh) 0;overflow-y:auto;overflow-x:hidden;display:none;scrollbar-width:none;overscroll-behavior:contain}
+.view::-webkit-scrollbar,.page-b::-webkit-scrollbar,.sheet::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.view.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.pad{padding-inline:16px}
+.tabs{position:absolute;inset:auto 0 0 0;height:var(--tabh);z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px 0;background:rgba(9,13,27,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tabs::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(255,255,255,.75)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;height:50px;color:var(--dim);font-size:10.500px;font-weight:600;transition:color .2s}
+.tabs button span.ti{display:grid;place-items:center;width:56px;height:28px;border-radius:14px;transition:.25s var(--ease)}
+.tabs button.on{color:#fff}.tabs button.on span.ti{color:var(--pri2)}
+[data-os=android] .tabs{padding-top:10px}[data-os=android] .tabs::after{width:108px;height:4px;margin-left:-54px;bottom:7px;background:rgba(255,255,255,.55)}
+[data-os=android] .tabs button.on span.ti{background:rgba(75,107,255,.28);color:#fff}
+.h-top{display:flex;align-items:center;gap:10px;padding:10px 16px 12px}
+.proto{font:600 .56rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(255,181,71,.45);padding:4px 7px;border-radius:999px}
+.icon-btn{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line);position:relative}
+.icon-btn .badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:var(--red);font:700 10px/15px var(--ui);font-style:normal;text-align:center;border:2px solid var(--bg)}
+.v-title{display:flex;align-items:center;gap:10px;padding:12px 16px 10px}
+.v-title h2{font:800 1.5rem/1.1 var(--display);font-stretch:118%;letter-spacing:-.01em}
+.sample{font:600 .56rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);padding:4px 7px;border-radius:999px;margin-left:auto;white-space:nowrap}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:22px 16px 10px}
+.sec-t h3{font:700 1.02rem/1.2 var(--display);font-stretch:112%}
+.sec-t button{font-size:.8rem;font-weight:600;color:var(--pri2)}
+.fine{font-size:.72rem;color:var(--dim);line-height:1.5;margin:18px 16px 26px}
+
+/* home */
+.hero-card{margin:0 16px;padding:18px 18px 16px;border-radius:26px;position:relative;overflow:hidden;background:linear-gradient(150deg,#3a55d8 0%,#2c3f9e 46%,#141d52 100%);box-shadow:0 24px 50px -24px rgba(75,107,255,.9),inset 0 0 0 1px rgba(255,255,255,.14)}
+.radar{position:absolute;right:-74px;top:-74px;width:250px;height:250px;border-radius:50%;pointer-events:none}
+.radar i{position:absolute;inset:calc(var(--k)*17%);border-radius:50%;border:1px solid rgba(255,255,255,.16)}
+.radar b{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(125,240,255,.34),transparent 24%);animation:sweep 5s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.kicker{font:600 .58rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#cfd9ff;position:relative}
+.hero-card h1{font:800 1.42rem/1.08 var(--display);font-stretch:118%;letter-spacing:-.01em;margin:8px 0 10px;max-width:250px;position:relative}
+.hc-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:#dfe6ff;position:relative}
+.hc-meta span{display:inline-flex;align-items:center;gap:5px}
+.hc-cd{display:flex;gap:8px;margin:14px 0;position:relative}
+.hc-cd div{flex:1;padding:9px 0 8px;border-radius:13px;background:rgba(6,10,30,.36);border:1px solid rgba(255,255,255,.14);text-align:center}
+.hc-cd b{display:block;font:700 1.24rem/1 var(--display);font-stretch:112%;font-variant-numeric:tabular-nums}
+.hc-cd span{display:block;margin-top:5px;font:500 .52rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#c3ceff}
+.hc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative}
+.hc-btns button{height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.88rem}
+.b-white{background:#fff;color:#1b2a7a}.b-glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 16px 0}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px 10px;border-radius:16px;background:var(--s1);border:1px solid var(--line);font-size:.69rem;font-weight:600;color:#d5dcf5;transition:.2s}
+.quick button:active{transform:scale(.96)}
+.quick .qi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--s3);color:var(--pri2)}
+.quick .live .qi{background:rgba(255,77,94,.16);color:#ff8a95}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:0 16px 2px;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none}
+.hs>*{scroll-snap-align:start;flex:none}
+.th-chip{display:flex;align-items:center;gap:8px;height:42px;padding:0 13px 0 9px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-size:.82rem;font-weight:600}
+.th-chip i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.ses{display:grid;grid-template-columns:58px 1fr 34px;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--s1);border:1px solid var(--line);text-align:left;width:100%}
+.ses+.ses{margin-top:8px}
+.ses .tm b{display:block;font:600 .9rem/1.1 var(--mono)}.ses .tm i{display:block;font:500 .66rem var(--mono);color:var(--dim);font-style:normal;margin-top:3px}
+.ses .st b{display:block;font-size:.88rem;font-weight:600;line-height:1.25}
+.ses .st i{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-style:normal;font-size:.74rem;color:var(--mut);margin-top:5px}
+.trk{font:600 .54rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.add{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);color:var(--pri2);transition:.2s}
+.add.on{background:var(--ok);border-color:var(--ok);color:#052e16}
+.fx{width:148px;padding:12px;border-radius:18px;background:var(--s1);border:1px solid var(--line);text-align:left}
+.fx b{display:block;font-size:.84rem;font-weight:600;line-height:1.2;margin-top:10px;min-height:2.4em}
+.fx i{display:block;font-style:normal;font-size:.72rem;color:var(--mut);margin-top:4px}
+.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font:800 .82rem var(--display);font-stretch:112%;color:var(--c);background:color-mix(in srgb,var(--c) 18%,#0e1529);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);flex:none}
+.logo.big{width:64px;height:64px;border-radius:20px;font-size:1.2rem}
+.efp{margin:22px 16px 0;padding:16px;border-radius:20px;background:linear-gradient(140deg,#131c38,#0d1429);border:1px solid var(--line2);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:calc(100% - 32px)}
+.efp small{font:600 .56rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#ff8a95;display:flex;align-items:center;gap:6px}
+.efp b{display:block;font:700 1rem/1.2 var(--display);font-stretch:112%;margin:6px 0 4px}
+.efp span{font-size:.78rem;color:var(--mut);display:block}
+.efp .go{width:40px;height:40px;border-radius:50%;background:#fff;color:#0d1429;display:grid;place-items:center}
+.livedot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,77,94,.6);animation:lp 1.8s infinite;display:inline-block;flex:none}
+@keyframes lp{70%,100%{box-shadow:0 0 0 7px rgba(255,77,94,0)}}
+.support{margin:22px 16px 0;padding:14px 16px;border-radius:18px;border:1px dashed var(--line2);font-size:.78rem;color:var(--mut);line-height:1.55}
+.support b{color:#dfe6ff;font-weight:600}
+
+/* lists */
+.search{margin:0 16px;position:relative}
+.search input{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:#fff;font:inherit;font-size:.92rem;padding:0 14px 0 40px;outline:none}
+.search input:focus{border-color:var(--pri2)}
+.search input::-webkit-search-cancel-button{display:none}
+.search svg{position:absolute;left:13px;top:13px;color:var(--dim);pointer-events:none}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);font-size:.8rem;font-weight:600;color:#cdd6f3;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:.2s}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip.on{background:#fff;border-color:#fff;color:#070b18}
+.letter{position:sticky;top:0;z-index:2;padding:6px 16px;font:600 .68rem var(--mono);letter-spacing:.14em;color:var(--pri2);background:rgba(7,11,24,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;transition:background .15s}
+.row:active{background:var(--s1)}
+.r-main{flex:1;min-width:0}
+.r-main b{display:block;font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-main i{display:block;font-style:normal;font-size:.76rem;color:var(--mut);margin-top:2px}
+.star{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--dim);flex:none}
+.star.on{color:var(--amber)}.star.on svg{fill:currentColor}
+.none{margin:30px 16px;padding:26px 18px;border-radius:18px;border:1px dashed var(--line2);text-align:center;color:var(--mut);font-size:.86rem}
+.none b{display:block;color:#fff;font-size:.95rem;margin-bottom:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin:0 16px}
+.seg button{height:36px;border-radius:10px;font-size:.82rem;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s}
+.seg button.on{background:var(--s3);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.seg small{font:500 .66rem var(--mono);color:var(--dim);display:block}
+.seg.days button{height:50px;flex-direction:column;gap:1px}
+.seg.days b{font:700 1.02rem/1 var(--display);font-stretch:112%}
+
+/* pushed pages */
+.page{position:absolute;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .38s var(--ease)}
+.page.in{transform:none}
+[data-os=android] .page{transform:translateY(28px);opacity:0;transition:transform .28s var(--ease),opacity .22s}
+[data-os=android] .page.in{transform:none;opacity:1}
+.page-h{display:flex;align-items:center;gap:8px;height:52px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}
+.page-h button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.page-h b{flex:1;text-align:center;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:40px}
+[data-os=android] .page-h b{text-align:left;font-size:1.05rem;padding-left:6px}
+.page-b{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:30px}
+.ex-hero{padding:22px 16px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 24%,var(--bg)),var(--bg))}
+.ex-hero h2{font:800 1.45rem/1.1 var(--display);font-stretch:118%;margin:14px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 10px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-size:.74rem;font-weight:600}
+.pill.th{color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.ex-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.ex-actions button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:16px;background:var(--s1);border:1px solid var(--line);font-size:.72rem;font-weight:600;color:#d5dcf5}
+.ex-actions button:first-child{background:var(--pri);border-color:var(--pri);color:#fff}
+.ex-actions button.on{color:var(--amber)}.ex-actions button.on svg{fill:currentColor}
+.blk{padding:20px 16px 0}
+.blk h3{font:700 .98rem var(--display);font-stretch:112%;margin-bottom:8px}
+.blk p{color:#c3cdea;font-size:.9rem;line-height:1.55}
+.ticks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem;color:#d5dcf5}
+.ticks li svg{color:var(--ok);margin-top:1px}
+.blk textarea{width:100%;height:84px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:#fff;font:inherit;font-size:.9rem;padding:11px 13px;resize:none;outline:none}
+.blk textarea:focus{border-color:var(--pri2)}
+.kv{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;background:var(--s1);font-size:.86rem}
+.kv span{color:var(--mut)}.kv b{font-weight:600;text-align:right}
+.wide-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:15px;background:var(--pri);color:#fff;font-weight:600;font-size:.92rem;margin-top:14px;text-decoration:none}
+.wide-btn.ghost{background:var(--s1);border:1px solid var(--line2)}
+
+/* me */
+.badge-card{margin:4px 16px 0;padding:16px;border-radius:24px;background:linear-gradient(150deg,#3a55d8,#1a2670);display:grid;grid-template-columns:1fr 96px;gap:14px;align-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.badge-card small{font:600 .56rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#cfd9ff}
+.badge-card b{display:block;font:800 1.2rem/1.1 var(--display);font-stretch:118%;margin:6px 0 4px}
+.badge-card span{font-size:.78rem;color:#dfe6ff;display:block}
+.qrw{width:96px;height:96px;border-radius:14px;background:#fff;padding:8px}
+.qrw svg{width:100%;height:100%}
+.set{margin:0 16px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--s1)}
+.set>button,.set>.s-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;font-size:.9rem;border-bottom:1px solid var(--line)}
+.set>*:last-child{border-bottom:0}
+.set .si{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--s3);color:var(--pri2);flex:none}
+.set>*>span:not(.si){flex:1}.set em{font-style:normal;font-size:.8rem;color:var(--mut)}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--s3);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:21px}
+
+/* map */
+.map-wrap{position:absolute;inset:0;display:flex;flex-direction:column}
+.map-top{padding:10px 0 10px;flex:none}
+.plan-box,.live-box{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.plan-box[hidden],.live-box[hidden]{display:none}
+.p-row{display:flex;gap:8px;margin:0 16px 8px;flex:none;position:relative;z-index:6}
+.p-search{margin:0;position:relative;flex:1;min-width:0}
+.p-res{position:absolute;left:0;right:-124px;top:48px;max-height:230px;overflow:auto;border-radius:14px;background:#121b33;border:1px solid var(--line2);box-shadow:0 24px 50px -16px #000;scrollbar-width:none}
+.p-res button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;font-size:.86rem;border-bottom:1px solid var(--line)}
+.p-res button:last-child{border-bottom:0}.p-res i{font-style:normal;margin-left:auto;font:600 .7rem var(--mono);color:var(--mut)}
+.plan-area{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip;touch-action:none;cursor:grab;background:radial-gradient(120% 80% at 50% 40%,#0e1731,#070b18)}
+.plan-area:active{cursor:grabbing}
+#plan{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#pz{transform-origin:0 0}
+#pz.anim{transition:transform .55s var(--ease)}
+.hall{fill:#0b1329;stroke:rgba(150,178,255,.45);stroke-width:3}
+.aisle{stroke:rgba(150,178,255,.16);stroke-width:2;stroke-dasharray:3 12;stroke-linecap:round}
+.area rect{fill:rgba(150,178,255,.07);stroke:rgba(150,178,255,.32);stroke-width:1.500;stroke-dasharray:7 6}
+.area text{fill:#aab6da;font:600 21px var(--ui);text-anchor:middle;letter-spacing:.02em}
+.area.sel rect{fill:rgba(255,255,255,.18);stroke:#fff;stroke-dasharray:none;stroke-width:3}
+.booth{cursor:pointer;transition:opacity .25s}
+.booth rect{fill:color-mix(in srgb,var(--c) 20%,#0b1329);stroke:var(--c);stroke-width:2;transition:fill .2s,stroke-width .2s}
+.booth .bn{fill:#fff;font:700 27px var(--ui);text-anchor:middle}
+.booth .bl{fill:#dfe6ff;font:500 14px var(--ui);text-anchor:middle;opacity:0;transition:opacity .25s}
+.booth .fav{fill:var(--amber);opacity:0}
+.booth.isfav .fav{opacity:1}
+#plan.zoomed .booth .bl{opacity:1}#plan.zoomed .booth .bn{font-size:20px}
+.booth.dim{opacity:.2}
+.booth.sel rect{fill:color-mix(in srgb,var(--c) 62%,#0b1329);stroke:#fff;stroke-width:4}
+.ent text{fill:#8ea2ff;font:700 17px var(--mono);text-anchor:middle;letter-spacing:.16em}
+.you .halo{fill:rgba(75,140,255,.25);animation:halo 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.you .dot{fill:#4b8cff;stroke:#fff;stroke-width:4}
+@keyframes halo{from{transform:scale(.5);opacity:1}to{transform:scale(1.5);opacity:0}}
+.rt{fill:none;stroke:#7df0ff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.1s var(--ease) forwards;filter:drop-shadow(0 0 8px rgba(125,240,255,.8))}
+.rt2{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 16;animation:march 1s linear infinite}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes march{to{stroke-dashoffset:-18}}
+.rt-end{fill:#7df0ff;stroke:#fff;stroke-width:3}
+.zoom{display:flex;gap:1px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line);flex:none}
+.zoom button{width:38px;height:42px;background:var(--s1);display:grid;place-items:center;color:#cdd6f3}
+.legend{flex:none;z-index:4}
+.legend .chips{padding:8px 16px 10px}
+.mapcard{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;padding:12px;border-radius:22px;background:rgba(18,27,51,.96);border:1px solid var(--line2);box-shadow:0 30px 60px -20px #000;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform:translateY(130%);visibility:hidden;transition:transform .4s var(--ease),visibility 0s .4s}
+.mapcard.on{transform:none;visibility:visible;transition:transform .4s var(--ease)}
+.mc-top{display:flex;align-items:center;gap:12px}
+.mc-top .r-main b{white-space:normal;line-height:1.2}
+.mc-x{width:32px;height:32px;border-radius:50%;background:var(--s3);display:grid;place-items:center;flex:none;align-self:flex-start}
+.mc-btns{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px}
+.mc-btns button{height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:.84rem;font-weight:600;background:var(--s3);border:1px solid var(--line)}
+.mc-btns button.pri{background:var(--pri);border-color:var(--pri)}
+.mc-btns .star{width:42px;height:42px;border-radius:13px}
+.mc-route{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;white-space:nowrap;border-radius:13px;background:rgba(125,240,255,.1);border:1px solid rgba(125,240,255,.35);font-size:.82rem;color:#d7fbff}
+.mc-route b{font-weight:700}.mc-route button{margin-left:auto;font-weight:700;color:#7df0ff;font-size:.8rem}
+.live-strip{flex:none;margin:0 16px 8px;padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-size:.78rem;color:var(--mut);display:flex;align-items:center;gap:9px;line-height:1.35}
+.live-strip b{color:#fff}
+.live-chips{flex:none}
+.live-chips .chips{padding:0 16px 8px}
+.live-frame{flex:1;min-height:0;position:relative;background:#fff}
+.live-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.live-over{position:absolute;inset:0;z-index:3;display:grid;place-content:center;gap:12px;justify-items:center;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 40%,#0e1731,#070b18);color:var(--mut);font-size:.86rem}
+.live-over[hidden]{display:none}
+.live-over b{color:#fff;font-size:1rem}
+.live-over a{color:#7df0ff;font-weight:600}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--s3);border-top-color:var(--pri2);animation:sweep .9s linear infinite}
+
+/* sheets, push, toast, splash */
+.scrim{position:absolute;inset:0;z-index:50;background:rgba(2,4,12,.6);opacity:0;visibility:hidden;transition:.3s}
+.scrim.on{opacity:1;visibility:visible}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:55;max-height:84%;overflow-y:auto;scrollbar-width:none;background:#111a33;border-radius:26px 26px 0 0;border-top:1px solid var(--line2);padding:10px 16px 28px;transform:translateY(105%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s}
+.sheet.on{transform:none;visibility:visible;transition:transform .42s var(--ease)}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 14px}
+.sheet h3{font:800 1.2rem var(--display);font-stretch:118%;margin-bottom:12px}
+.nt{display:grid;grid-template-columns:10px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.nt i{width:8px;height:8px;border-radius:50%;margin-top:6px;background:transparent}.nt.u i{background:var(--pri2)}
+.nt b{display:block;font-size:.9rem}.nt span{display:block;font-size:.8rem;color:var(--mut);margin-top:2px}.nt em{font-style:normal;font-size:.7rem;color:var(--dim);display:block;margin-top:4px}
+.push{position:absolute;left:8px;right:8px;top:6px;z-index:70;padding:12px 14px;border-radius:22px;background:rgba(36,44,70,.82);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px -12px #000;display:grid;grid-template-columns:38px 1fr;gap:11px;align-items:center;text-align:left;transform:translateY(-140%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+.push.on{transform:none;visibility:visible;transition:transform .5s var(--ease)}
+.push .ai{width:38px;height:38px;border-radius:10px;background:linear-gradient(150deg,#3a55d8,#1a2670);display:grid;place-items:center;font:900 .8rem var(--display);font-stretch:125%}
+.push small{display:flex;justify-content:space-between;font-size:.7rem;color:#c5cfee}
+.push b{display:block;font-size:.88rem;margin-top:1px}.push span{display:block;font-size:.82rem;color:#dfe6ff;line-height:1.3}
+.toast{position:absolute;left:50%;bottom:calc(var(--tabh) + 14px);z-index:65;transform:translate(-50%,20px);opacity:0;padding:10px 16px;border-radius:999px;background:#fff;color:#0b1020;font-size:.82rem;font-weight:600;white-space:nowrap;transition:.3s var(--ease);pointer-events:none;box-shadow:0 14px 30px -10px #000}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.splash{position:absolute;inset:0;z-index:95;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:radial-gradient(90% 60% at 50% 42%,#2c3f9e,#0a1030 62%,#070b18);transition:opacity .6s,visibility .6s}
+.splash.off{opacity:0;visibility:hidden}
+.splash .rings{position:absolute;left:50%;top:42%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none}
+.splash .rings i{position:absolute;inset:calc(var(--k)*13%);border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.splash .rings b{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(125,240,255,.24),transparent 22%);animation:sweep 3.2s linear infinite}
+.splash .big{font:900 3.3rem/1 var(--display);font-stretch:125%;letter-spacing:.02em;position:relative}
+.splash .yr{font:700 .8rem var(--mono);letter-spacing:.5em;color:#cfd9ff;position:relative;margin-left:.5em}
+.splash p{font-size:.84rem;color:#dfe6ff;max-width:240px;position:relative;margin-top:10px}
+.splash .bar{width:120px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:22px;position:relative}
+.splash .bar::after{content:"";position:absolute;inset:0;background:#fff;transform:translateX(-100%);animation:load 1.5s var(--ease) forwards}
+@keyframes load{to{transform:none}}
+.splash em{position:absolute;bottom:38px;left:0;right:0;font:500 .6rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#b9c6f2;font-style:normal}
+
+/* layouts */
+@media (max-width:1180px){.stage{grid-template-columns:minmax(240px,340px) auto}.side.right{display:none}}
+@media (max-width:760px), (max-height:520px){
+  .ribbon .r-long,.ribbon a{display:none}.ribbon .r-short{display:inline}
+  .stage{grid-template-columns:auto;padding:10px}.side{display:none}
+}
+@media (max-width:520px){
+  :root{--rb:0px;--stat:0px;--tabh:66px}
+  .ribbon,.status,.island,.side{display:none}
+  .stage{display:block;padding:0}.stage::before,.stage::after{display:none}
+  .phone-wrap{width:100%;height:100%}
+  .phone{width:100%;height:100%;transform:none;border-radius:0;padding:0;box-shadow:none;background:none}
+  .screen{border-radius:0}
+  .tabs::after{display:none}.tabs{padding-top:8px}
+  [data-os=android]{--stat:0px;--tabh:66px}[data-os=android] .phone,[data-os=android] .screen{border-radius:0}
+  .h-top{padding-top:14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rt{stroke-dashoffset:0}}
+</style>
+</head>
+<body data-os="ios">
+
+<div class="ribbon" role="note">
+  <i aria-hidden="true"></i>
+  <span class="r-long"><b>Interactive prototype</b> — prepared for TNT Productions by PyTech Digital. Sample exhibitors and agenda; not an official ASDA app.</span>
+  <span class="r-short"><b>Prototype</b> by PyTech Digital · sample data</span>
+  <a href="https://www.adriaticseadefense.com/" target="_blank" rel="noopener">Event site: adriaticseadefense.com</a>
+</div>
+
+<div class="stage" id="stage">
+  <aside class="side left">
+    <div class="s-brand"><span class="wm">ASDA<sup>2027</sup></span><span class="s-tag">Interactive prototype</span></div>
+    <h1>Your exhibition.<br><em>Your own app.</em></h1>
+    <p class="s-lede">A white-label ASDA-2027 app for iOS and Android with the ExpoFP floor plan, exhibitor directory and sessions built in — published under your name, not as a generic viewer.</p>
+    <div class="os" role="group" aria-label="Preview platform"><button type="button" data-os="ios" class="on">iOS</button><button type="button" data-os="android">Android</button></div>
+    <h2>Try it</h2>
+    <ol class="try" id="try">
+      <li><button type="button" data-demo="booth"><span><b>Find a stand</b><span>Open the floor plan and tap a booth</span></span></button></li>
+      <li><button type="button" data-demo="route"><span><b>Get directions</b><span>Route from the entrance to a stand</span></span></button></li>
+      <li><button type="button" data-demo="live"><span><b>ExpoFP live</b><span>ExpoFP’s demo plan running inside the app</span></span></button></li>
+      <li><button type="button" data-demo="save"><span><b>Plan a visit</b><span>Save exhibitors and sessions</span></span></button></li>
+      <li><button type="button" data-demo="push"><span><b>Push notification</b><span>Announce a session to every visitor</span></span></button></li>
+    </ol>
+  </aside>
+
+  <div class="phone-wrap">
+    <div class="phone" id="phone">
+      <div class="screen">
+        <div class="island" aria-hidden="true"></div>
+        <div class="status" aria-hidden="true">
+          <span>9:41</span>
+          <span class="r">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"><path d="M1.500 4.200a10 10 0 0 1 14 0M4 6.900a6.300 6.300 0 0 1 9 0"/><circle cx="8.500" cy="10" r="1.200" fill="#fff" stroke="none"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".500" y=".500" width="23" height="12" rx="3.500" stroke="rgba(255,255,255,.5)"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="25" y="4.500" width="1.500" height="4" rx=".750" fill="rgba(255,255,255,.5)"/></svg>
+          </span>
+        </div>
+        <div class="app" id="app">
+          <div class="view" id="v-home"></div>
+          <div class="view" id="v-map"></div>
+          <div class="view" id="v-exhibitors"></div>
+          <div class="view" id="v-agenda"></div>
+          <div class="view" id="v-me"></div>
+          <nav class="tabs" id="tabs" aria-label="App sections"></nav>
+          <div id="stack"></div>
+          <div class="scrim" id="scrim"></div>
+          <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+          <button class="push" id="push" type="button"></button>
+          <div class="toast" id="toast" role="status"></div>
+          <div class="splash" id="splash">
+            <div class="rings" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><b></b></div>
+            <div class="big">ASDA</div><div class="yr">2027</div>
+            <p>Adriatic Sea Defense &amp; Aerospace<br>Zagreb · 27–29 April 2027</p>
+            <div class="bar"></div>
+            <em>Interactive prototype · PyTech Digital</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="side right">
+    <h2 style="margin-top:0">How it works</h2>
+    <ol class="flow">
+      <li><b>ExpoFP</b><span>Your floor plan and exhibitors — managed where you already manage them.</span></li>
+      <li><b>ExpoFP SDK</b><span>ExpoFP’s official iOS, Android and React Native SDKs render the plan natively, online or offline.</span></li>
+      <li><b>ASDA-2027 app</b><span>Your branding, home screen, agenda, favourites, push and visitor info wrapped around it.</span></li>
+      <li><b>App Store &amp; Google Play</b><span>Published as “ASDA 2027” for iPhone and Android.</span></li>
+    </ol>
+    <div class="qr-box"><div id="qr" aria-hidden="true"></div><p><b>Open on your phone</b><span>Scan to run this prototype full-screen.</span></p></div>
+    <p class="s-foot">Prototype by <a href="https://www.pytechdigital.com" target="_blank" rel="noopener">PyTech Digital</a>. Exhibitors and agenda are invented sample data; the hall layout is illustrative, not the official ASDA 2027 floor plan.</p>
+  </aside>
+</div>
+
+<script src="qr.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const I = {
+  home: '<path d="M4 11.500 12 4l8 7.500V20h-5.500v-5.500h-5V20H4z"/>',
+  map: '<path d="M9 4 3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>',
+  cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  user: '<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 1 1 12 0v5.500l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.600-3.600"/>',
+  star: '<path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.800z"/>',
+  chevR: '<path d="m9 5 7 7-7 7"/>', back: '<path d="m15 5-7 7 7 7"/>', arrowL: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  pin: '<path d="M12 21s7-6.100 7-11.500a7 7 0 1 0-14 0C5 14.900 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  route: '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H14a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h5.500"/>',
+  info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.1"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500zM20 14v1M14 20v-1"/>',
+  globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.300 3.800 5.100 3.800 8.500s-1.300 6.200-3.800 8.500c-2.500-2.300-3.800-5.100-3.800-8.500S9.500 5.800 12 3.500z"/>',
+  dl: '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  air: '<path d="M12 2.800 13.900 10 21 13v2l-6.700-1.300-.5 4.200 2.200 1.700V21l-4-1-4 1v-1.400l2.200-1.700-.5-4.200L3 15v-2l7.100-3z"/>',
+  sea: '<circle cx="12" cy="5.500" r="2"/><path d="M12 7.500V20M5 13a7 7 0 0 0 14 0M8.500 10.500h7"/>',
+  land: '<circle cx="12" cy="12" r="7.500"/><circle cx="12" cy="12" r="2.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/>',
+  hls: '<path d="M12 3l7 3v5c0 4.600-3 8.300-7 10-4-1.700-7-5.400-7-10V6z"/><path d="m9 12 2.200 2.200 4-4.200"/>',
+  cyber: '<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2.500"/>',
+  space: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.500" ry="4" transform="rotate(-30 12 12)"/>'
+};
+const ic = (n, s = 22, w = 1.8) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- sample data (invented for the prototype) ---------- */
+const THEMES = {
+  land: { n: 'Land Defense', s: 'Land', c: '#7ccf7f' }, air: { n: 'Air Defense', s: 'Air', c: '#5fa8ff' }, sea: { n: 'Sea Defense', s: 'Sea', c: '#2dd4bf' },
+  hls: { n: 'Homeland Security', s: 'Homeland', c: '#fbbf24' }, cyber: { n: 'Cyber Defense', s: 'Cyber', c: '#a78bfa' }, space: { n: 'Space Defense', s: 'Space', c: '#f472b6' },
+  org: { n: 'Organiser', s: 'Organiser', c: '#cbd5e1' }
+};
+const TKEYS = ['land', 'air', 'sea', 'hls', 'cyber', 'space'];
+const EX = [
+  ['kva', 'Kestrel Vantage Aerospace', 'A1', 'air', 'UK', 'Light multirole aircraft upgrades and mission-system integration for small air arms.', ['Mission computers', 'Sensor pods', 'Avionics retrofit', 'Through-life support']],
+  ['cor', 'Corvid UAS', 'A2', 'air', 'DE', 'Small tactical unmanned aircraft and ground control stations.', ['Fixed-wing mini UAS', 'VTOL observation drones', 'Ground control stations']],
+  ['mer', 'Meridian Avionics', 'A3', 'air', 'FR', 'Cockpit displays, navigation units and flight-data systems.', ['Glass-cockpit displays', 'Inertial navigation', 'Flight-data recorders']],
+  ['bor', 'Borealis Rotorcraft', 'A4', 'air', 'SE', 'Helicopter modernisation, mission kits and crew training.', ['Mission equipment kits', 'MEDEVAC interiors', 'Crew training']],
+  ['ast', 'Aster Orbital', 'A5', 'space', 'IT', 'Small-satellite platforms for Earth observation.', ['Micro-satellite platforms', 'Optical payloads', 'Mission operations']],
+  ['per', 'Perigee Ground Stations', 'A6', 'space', 'NL', 'Ground-segment antennas and satellite data services.', ['Tracking antennas', 'Data downlink service', 'Network operations']],
+  ['hal', 'Halberd Optics', 'B1', 'land', 'CZ', 'Day and night observation systems and thermal imagers.', ['Thermal imagers', 'Observation binoculars', 'Vehicle periscopes']],
+  ['fie', 'Fieldstone Medical Systems', 'B2', 'land', 'AT', 'Deployable field hospitals and casualty-evacuation equipment.', ['Field hospital shelters', 'Stretcher systems', 'Medical modules']],
+  ['str', 'Strata Armour Works', 'B3', 'land', 'PL', 'Vehicle protection and survivability engineering.', ['Add-on protection kits', 'Blast-attenuating seats', 'Test & certification']],
+  ['iro', 'Ironvale Mobility', 'B4', 'land', 'SI', 'Tactical trucks, logistics vehicles and fleet support.', ['4×4 and 6×6 trucks', 'Recovery vehicles', 'Fleet maintenance']],
+  ['hig', 'Highfield Space Systems', 'B5', 'space', 'ES', 'Satellite communications and navigation augmentation.', ['SATCOM terminals', 'Navigation augmentation', 'Secure links']],
+  ['tid', 'Tidewater Naval Systems', 'B6', 'sea', 'HR', 'Patrol-vessel design, systems integration and refit.', ['Offshore patrol vessels', 'Systems integration', 'Mid-life refit']],
+  ['pel', 'Pelagos Sonar', 'C1', 'sea', 'NO', 'Hull-mounted and towed sonar for coastal waters.', ['Hull-mounted sonar', 'Towed arrays', 'Diver detection']],
+  ['mar', 'Marlinspike Marine', 'C2', 'sea', 'IT', 'Fast patrol craft, RHIBs and boarding equipment.', ['Patrol craft', 'RHIBs', 'Boarding equipment']],
+  ['har', 'Harbourlight Port Systems', 'C3', 'sea', 'HR', 'Port security, vessel-traffic and harbour surveillance systems.', ['Vessel-traffic systems', 'Harbour surveillance', 'Access control']],
+  ['sen', 'Sentinel Gate Security', 'C4', 'hls', 'US', 'Perimeter protection and screening for critical infrastructure.', ['Vehicle screening', 'Perimeter sensors', 'Command software']],
+  ['loo', 'Lookout Coastal Systems', 'C5', 'hls', 'RO', 'Coastal radar and electro-optical surveillance chains.', ['Coastal radar', 'EO/IR towers', 'Common operating picture']],
+  ['bri', 'Brightwater Rescue Tech', 'C6', 'hls', 'DE', 'Search-and-rescue equipment and emergency-response tools.', ['Rescue craft equipment', 'Thermal search cameras', 'Responder kits']],
+  ['lan', 'Lantern Cyber Labs', 'D1', 'cyber', 'EE', 'Threat monitoring and incident response for defence networks.', ['Security operations', 'Threat intelligence', 'Incident response']],
+  ['pal', 'Palisade Networks', 'D2', 'cyber', 'US', 'Secure tactical networking and encryption.', ['Tactical routers', 'Network encryption', 'Zero-trust access']],
+  ['qua', 'Quartz Signal', 'D3', 'cyber', 'FI', 'Spectrum monitoring and signal analysis.', ['Spectrum monitoring', 'Direction finding', 'Signal analysis']],
+  ['crd', 'Cordon Response Vehicles', 'D4', 'hls', 'HU', 'Special-purpose vehicles for police, fire and civil protection.', ['Command vehicles', 'CBRN response units', 'Water-rescue trucks']],
+  ['tnt', 'Organiser’s Office', 'D5', 'org', 'US', 'TNT Productions — exhibitor services, delegations desk and general enquiries.', ['Exhibitor services', 'Delegations desk', 'Lost & found']]
+].map(([id, name, booth, theme, cc, about, items]) => ({ id, name, booth, theme, cc, about, items }));
+const exById = Object.fromEntries(EX.map(e => [e.id, e])), exByBooth = Object.fromEntries(EX.map(e => [e.booth, e]));
+const initials = n => n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const DAYS = [{ d: 'Tue', n: 27, l: 'Tuesday 27 April' }, { d: 'Wed', n: 28, l: 'Wednesday 28 April' }, { d: 'Thu', n: 29, l: 'Thursday 29 April' }];
+const TRK = { Conference: '#5fa8ff', Workshop: '#a78bfa', 'Live demo': '#fbbf24', Ceremony: '#ff7a88', Tour: '#2dd4bf', Networking: '#7ccf7f', Info: '#96a3c7' };
+const ROOM = { 'Conference Hall': 'CONF', 'Media Centre': 'MEDIA', 'Demo Zone': 'DEMO', 'Café': 'CAFE', 'Main entrance': 'REG' };
+const SES = [
+  [0, 's1', '09:00', '10:00', 'Doors open & registration', 'Main entrance', 'Info', ''],
+  [0, 's2', '10:00', '10:45', 'Official opening ceremony', 'Conference Hall', 'Ceremony', ''],
+  [0, 's3', '11:00', '12:00', 'Official delegations tour of the exhibition', 'Exhibition floor', 'Tour', ''],
+  [0, 's4', '13:00', '14:00', 'Panel: Regional security cooperation in South-East Europe', 'Conference Hall', 'Conference', ''],
+  [0, 's5', '14:30', '15:15', 'Workshop: Protecting critical infrastructure', 'Media Centre', 'Workshop', 'sen'],
+  [0, 's6', '15:30', '16:15', 'Live demo: Coastal surveillance systems', 'Demo Zone', 'Live demo', 'loo'],
+  [1, 's7', '09:30', '10:15', 'Keynote: Modernising tri-service capabilities', 'Conference Hall', 'Conference', ''],
+  [1, 's8', '10:30', '11:15', 'Panel: Naval and coast guard technology in the Adriatic', 'Conference Hall', 'Conference', 'tid'],
+  [1, 's9', '11:30', '12:15', 'Workshop: Cyber defence for deployed networks', 'Media Centre', 'Workshop', 'lan'],
+  [1, 's10', '13:30', '14:15', 'Presentation: Simulation and training systems', 'Conference Hall', 'Conference', 'bor'],
+  [1, 's11', '14:30', '15:15', 'Live demo: Tactical communications', 'Demo Zone', 'Live demo', 'pal'],
+  [1, 's12', '15:30', '16:30', 'B2B meetings & networking', 'Café', 'Networking', ''],
+  [2, 's13', '09:30', '10:15', 'Panel: Homeland security and emergency response', 'Conference Hall', 'Conference', 'bri'],
+  [2, 's14', '10:30', '11:15', 'Workshop: Space-based services for small nations', 'Media Centre', 'Workshop', 'ast'],
+  [2, 's15', '11:30', '12:15', 'Industry briefing: Working with regional procurement', 'Conference Hall', 'Conference', ''],
+  [2, 's16', '13:00', '13:45', 'Closing session', 'Conference Hall', 'Ceremony', '']
+].map(([day, id, from, to, title, room, track, ex]) => ({ day, id, from, to, title, room, track, ex }));
+const sesById = Object.fromEntries(SES.map(s => [s.id, s]));
+const NOTIFS = [
+  { t: 'Welcome to ASDA 2027', b: 'Your visitor badge is ready. Open “My ASDA” to show it at the entrance.', w: 'Now', u: true },
+  { t: 'Opening ceremony at 10:00', b: 'Conference Hall — tap to see it in the agenda.', w: '25 min ago', u: true },
+  { t: 'Floor plan updated', b: 'New exhibitors have been added to the hall.', w: 'Yesterday', u: false }
+];
+
+/* ---------- state ---------- */
+const KEY = 'asda27-prototype';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+const S = { tab: 'home', favEx: new Set(), favSes: new Set(), notes: {}, exTheme: 'all', exQ: '', day: 0, planMode: 'sample', planTheme: 'all', sel: null, route: null, unread: 2, notif: true };
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ favEx: [...S.favEx], favSes: [...S.favSes], notes: S.notes })); } catch (e) {} }
+const snap = () => ({ tab: S.tab, favEx: [...S.favEx], favSes: [...S.favSes], notes: S.notes, day: S.day });
+
+/* ---------- shell: tabs, pages, sheets, toast ---------- */
+const TABS = [['home', 'home', 'Home'], ['map', 'map', 'Floor plan'], ['exhibitors', 'grid', 'Exhibitors'], ['agenda', 'cal', 'Agenda'], ['me', 'user', 'My ASDA']];
+const RENDER = { home: renderHome, map: renderMap, exhibitors: renderEx, agenda: renderAgenda, me: renderMe };
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([k, i, l]) => `<button type="button" data-act="tab" data-arg="${k}" class="${S.tab === k ? 'on' : ''}" aria-current="${S.tab === k ? 'page' : 'false'}"><span class="ti">${ic(i, 23, S.tab === k ? 2.1 : 1.8)}</span>${l}</button>`).join('');
+}
+function go(tab, keepStack) {
+  if (!RENDER[tab]) tab = 'home';
+  S.tab = tab; if (!keepStack) popAll(); closeSheet();
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
+  RENDER[tab](); renderTabs();
+  try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+}
+function push(title, html) {
+  const p = document.createElement('div'); p.className = 'page';
+  p.innerHTML = `<div class="page-h"><button type="button" data-act="back" aria-label="Back">${ic(document.body.dataset.os === 'android' ? 'arrowL' : 'back', 22, 2)}</button><b>${esc(title)}</b></div><div class="page-b">${html}</div>`;
+  $('#stack').appendChild(p); p.getBoundingClientRect(); p.classList.add('in'); return p;
+}
+function pop() { const p = $('#stack').lastElementChild; if (!p) return; p.classList.remove('in'); setTimeout(() => p.remove(), 380); }
+function popAll() { $('#stack').innerHTML = ''; }
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').scrollTop = 0; }
+function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------- home ---------- */
+const SHOW = new Date('2027-04-27T09:00:00+02:00').getTime();
+function cdHTML() {
+  let ms = Math.max(0, SHOW - Date.now()); const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5; const m = Math.floor(ms / 6e4);
+  return `<div><b>${d}</b><span>days</span></div><div><b>${String(h).padStart(2, '0')}</b><span>hours</span></div><div><b>${String(m).padStart(2, '0')}</b><span>min</span></div>`;
+}
+const sesCard = s => `<div class="ses" data-act="ses" data-arg="${s.id}" role="button" tabindex="0">
+  <span class="tm"><b>${s.from}</b><i>${s.to}</i></span>
+  <span class="st"><b>${esc(s.title)}</b><i><span class="trk" style="--c:${TRK[s.track]}">${s.track}</span>${esc(s.room)}</i></span>
+  <button type="button" class="add${S.favSes.has(s.id) ? ' on' : ''}" data-act="favSes" data-arg="${s.id}" aria-label="${S.favSes.has(s.id) ? 'Remove from' : 'Add to'} my agenda">${ic(S.favSes.has(s.id) ? 'check' : 'plus', 18, 2.2)}</button></div>`;
+function renderHome() {
+  const quick = [['map', 'Floor plan', 'tab', 'map', ''], ['grid', 'Exhibitors', 'tab', 'exhibitors', ''], ['cal', 'Agenda', 'tab', 'agenda', ''], ['star', 'Saved', 'tab', 'me', ''],
+    ['pin', 'Venue', 'info', 'venue', ''], ['bell', 'Alerts', 'bell', '', ''], ['globe', 'ExpoFP live', 'live', '', 'live'], ['info', 'About', 'info', 'about', '']];
+  $('#v-home').innerHTML = `
+    <header class="h-top"><span class="wm">ASDA<sup>2027</sup></span><span class="proto">Prototype</span>
+      <button class="icon-btn" type="button" data-act="bell" aria-label="Notifications">${ic('bell', 20)}${S.unread ? `<i class="badge">${S.unread}</i>` : ''}</button></header>
+    <section class="hero-card">
+      <div class="radar" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><b></b></div>
+      <span class="kicker">9th edition · Exhibition &amp; Conference</span>
+      <h1>Adriatic Sea Defense &amp; Aerospace</h1>
+      <p class="hc-meta"><span>${ic('cal', 15)}27–29 April 2027</span><span>${ic('pin', 15)}Arena Zagreb, Croatia</span></p>
+      <div class="hc-cd" id="homeCd">${cdHTML()}</div>
+      <div class="hc-btns"><button class="b-white" type="button" data-act="tab" data-arg="map">${ic('map', 18, 2)}Floor plan</button><button class="b-glass" type="button" data-act="badge">${ic('qr', 18)}My badge</button></div>
+    </section>
+    <section class="quick">${quick.map(([i, l, a, arg, cls]) => `<button type="button" class="${cls}" data-act="${a}" data-arg="${arg}"><span class="qi">${ic(i, 20)}</span>${l}</button>`).join('')}</section>
+    <div class="sec-t"><h3>Exhibition themes</h3><button type="button" data-act="theme" data-arg="all">All exhibitors</button></div>
+    <div class="hs">${TKEYS.map(k => `<button type="button" class="th-chip" style="--c:${THEMES[k].c}" data-act="theme" data-arg="${k}"><i>${ic(k, 16)}</i>${THEMES[k].n}</button>`).join('')}</div>
+    <div class="sec-t"><h3>Day 1 highlights</h3><button type="button" data-act="tab" data-arg="agenda">Full agenda</button></div>
+    <div class="pad">${[sesById.s2, sesById.s4, sesById.s6].map(sesCard).join('')}</div>
+    <div class="sec-t"><h3>Featured exhibitors</h3><span class="sample">Sample data</span></div>
+    <div class="hs">${['tid', 'kva', 'lan', 'ast', 'str'].map(id => { const e = exById[id]; return `<button type="button" class="fx" data-act="ex" data-arg="${id}"><span class="logo" style="--c:${THEMES[e.theme].c}">${initials(e.name)}</span><b>${esc(e.name)}</b><i>Stand ${e.booth} · ${THEMES[e.theme].s}</i></button>`; }).join('')}</div>
+    <button type="button" class="efp" data-act="live"><span><small><i class="livedot"></i>Live integration</small><b>ExpoFP inside this app</b><span>See ExpoFP’s demo floor plan running in the ASDA shell.</span></span><span class="go">${ic('chevR', 20, 2.2)}</span></button>
+    <div class="support"><b>ASDA 2027</b> is organised by TNT Productions with the official support of the <b>Ministry of Defence of the Republic of Croatia</b>. Venue partner: <b>Arena Zagreb</b>. Media partner: <b>BSDA Review</b>.</div>
+    <p class="fine">Prototype for demonstration. Exhibitors and agenda items are invented sample data.</p>`;
+}
+
+/* ---------- exhibitors ---------- */
+function exRows() {
+  const q = S.exQ.trim().toLowerCase();
+  const list = EX.filter(e => (S.exTheme === 'all' || e.theme === S.exTheme) && (!q || (e.name + ' ' + e.booth + ' ' + THEMES[e.theme].n).toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  if (!list.length) return '<div class="none"><b>No exhibitors found</b>Try another name, stand number or theme.</div>';
+  let out = '', cur = '';
+  for (const e of list) {
+    const L = e.name.replace(/[^A-Za-z]/, '')[0].toUpperCase();
+    if (L !== cur) { cur = L; out += `<div class="letter">${L}</div>`; }
+    out += `<div class="row" data-act="ex" data-arg="${e.id}" role="button" tabindex="0"><span class="logo" style="--c:${THEMES[e.theme].c}">${initials(e.name)}</span>
+      <span class="r-main"><b>${esc(e.name)}</b><i>Stand ${e.booth} · ${THEMES[e.theme].n} · ${e.cc}</i></span>
+      <button type="button" class="star${S.favEx.has(e.id) ? ' on' : ''}" data-act="favEx" data-arg="${e.id}" aria-label="${S.favEx.has(e.id) ? 'Remove from' : 'Add to'} saved">${ic('star', 20)}</button></div>`;
+  }
+  return out;
+}
+const themeChips = (sel, act) => `<button type="button" class="chip${sel === 'all' ? ' on' : ''}" data-act="${act}" data-arg="all">All</button>` +
+  TKEYS.map(k => `<button type="button" class="chip${sel === k ? ' on' : ''}" style="--c:${THEMES[k].c}" data-act="${act}" data-arg="${k}"><i></i>${THEMES[k].s}</button>`).join('');
+function renderEx() {
+  $('#v-exhibitors').innerHTML = `<header class="v-title"><h2>Exhibitors</h2><span class="sample">Sample data</span></header>
+    <div class="search">${ic('search', 18)}<input id="exQ" type="search" placeholder="Search name or stand number" value="${esc(S.exQ)}" autocomplete="off" aria-label="Search exhibitors"></div>
+    <div class="chips">${themeChips(S.exTheme, 'exTheme')}</div><div id="exList">${exRows()}</div><div style="height:16px"></div>`;
+  $('#exQ').addEventListener('input', ev => { S.exQ = ev.target.value; $('#exList').innerHTML = exRows(); });
+}
+function exPage(e) {
+  const t = THEMES[e.theme], fav = S.favEx.has(e.id), ses = SES.filter(s => s.ex === e.id);
+  return `<div class="ex-hero" style="--c:${t.c}"><span class="logo big" style="--c:${t.c}">${initials(e.name)}</span><h2>${esc(e.name)}</h2>
+      <div class="tags"><span class="pill">${ic('pin', 13)}Stand ${e.booth}</span><span class="pill th" style="--c:${t.c}">${t.n}</span><span class="pill">${e.cc}</span></div></div>
+    <div class="ex-actions">
+      <button type="button" data-act="locate" data-arg="${e.id}">${ic('map', 20)}<span>On plan</span></button>
+      <button type="button" data-act="route" data-arg="${e.id}">${ic('route', 20)}<span>Directions</span></button>
+      <button type="button" class="${fav ? 'on' : ''}" data-act="favEx" data-arg="${e.id}">${ic('star', 20)}<span>${fav ? 'Saved' : 'Save'}</span></button>
+      <button type="button" data-act="meet" data-arg="${e.id}">${ic('cal', 20)}<span>Meet</span></button></div>
+    <section class="blk"><h3>About</h3><p>${esc(e.about)}</p></section>
+    <section class="blk"><h3>Products &amp; services</h3><ul class="ticks">${e.items.map(i => `<li>${ic('check', 17, 2.2)}${esc(i)}</li>`).join('')}</ul></section>
+    ${ses.length ? `<section class="blk"><h3>At the conference</h3>${ses.map(sesCard).join('')}</section>` : ''}
+    <section class="blk"><h3>My note</h3><textarea id="note-${e.id}" data-note="${e.id}" placeholder="Private note — stays on this device" aria-label="My note">${esc(S.notes[e.id] || '')}</textarea></section>
+    <p class="fine">Sample exhibitor created for this prototype. In the production app, company profiles, logos and stand numbers come straight from ExpoFP.</p>`;
+}
+function openEx(id) { const e = exById[id]; if (e) push(e.name, exPage(e)).dataset.ex = id; }
+function refreshExPage() { const p = $('#stack').lastElementChild; if (p && p.dataset.ex) { const y = $('.page-b', p).scrollTop; $('.page-b', p).innerHTML = exPage(exById[p.dataset.ex]); $('.page-b', p).scrollTop = y; } }
+
+/* ---------- agenda ---------- */
+function renderAgenda() {
+  $('#v-agenda').innerHTML = `<header class="v-title"><h2>Agenda</h2><span class="sample">Sample agenda</span></header>
+    <div class="seg days">${DAYS.map((d, i) => `<button type="button" class="${S.day === i ? 'on' : ''}" data-act="day" data-arg="${i}"><small>${d.d}</small><b>${d.n}</b></button>`).join('')}</div>
+    <div class="sec-t"><h3>${DAYS[S.day].l} 2027</h3></div>
+    <div class="pad">${SES.filter(s => s.day === S.day).map(sesCard).join('')}</div>
+    <p class="fine">Session titles and times are placeholders. The production app shows the real conference programme, updated as the organiser publishes it.</p>`;
+}
+function openSes(id) {
+  const s = sesById[id]; if (!s) return; const on = S.favSes.has(id), area = ROOM[s.room], e = s.ex && exById[s.ex];
+  openSheet(`<span class="trk" style="--c:${TRK[s.track]}">${s.track}</span><h3 style="margin-top:10px">${esc(s.title)}</h3>
+    <div class="kv"><div><span>When</span><b>${DAYS[s.day].l}, ${s.from}–${s.to}</b></div><div><span>Where</span><b>${esc(s.room)}</b></div>${e ? `<div><span>With</span><b>${esc(e.name)}</b></div>` : ''}</div>
+    <button type="button" class="wide-btn" data-act="favSes" data-arg="${id}" data-close="1">${ic(on ? 'check' : 'plus', 18, 2.2)}${on ? 'In my agenda — remove' : 'Add to my agenda'}</button>
+    ${area ? `<button type="button" class="wide-btn ghost" data-act="area" data-arg="${area}">${ic('map', 18)}Show ${esc(s.room)} on the plan</button>` : ''}
+    <p class="fine" style="margin:14px 0 0">Sample session for the prototype.</p>`);
+}
+
+/* ---------- my ASDA ---------- */
+function qrSVG(text) {
+  try {
+    const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path d="${d}" fill="#0b1020"/></svg>`;
+  } catch (e) { return ''; }
+}
+function renderMe() {
+  const fe = [...S.favEx].map(id => exById[id]).filter(Boolean), fs = SES.filter(s => S.favSes.has(s.id));
+  $('#v-me').innerHTML = `<header class="v-title"><h2>My ASDA</h2><span class="sample">Sample profile</span></header>
+    <button type="button" class="badge-card" data-act="badge" style="width:calc(100% - 32px);text-align:left"><span><small>Visitor badge</small><b>Guest Visitor</b><span>Trade visitor · 27–29 April 2027</span></span><span class="qrw">${qrSVG('ASDA2027-PROTOTYPE-VISITOR-0001')}</span></button>
+    <div class="sec-t"><h3>Saved exhibitors</h3><span class="sample">${fe.length}</span></div>
+    ${fe.length ? fe.map(e => `<div class="row" data-act="ex" data-arg="${e.id}" role="button" tabindex="0"><span class="logo" style="--c:${THEMES[e.theme].c}">${initials(e.name)}</span><span class="r-main"><b>${esc(e.name)}</b><i>Stand ${e.booth} · ${THEMES[e.theme].n}</i></span><button type="button" class="star on" data-act="favEx" data-arg="${e.id}" aria-label="Remove from saved">${ic('star', 20)}</button></div>`).join('')
+      : '<div class="none" style="margin-top:0"><b>Nothing saved yet</b>Tap the star on any exhibitor to build your visit list.</div>'}
+    <div class="sec-t"><h3>My agenda</h3><span class="sample">${fs.length}</span></div>
+    ${fs.length ? `<div class="pad">${fs.map(sesCard).join('')}</div>` : '<div class="none" style="margin-top:0"><b>No sessions added</b>Use + on a session to add it here.</div>'}
+    <div class="sec-t"><h3>Settings &amp; info</h3></div>
+    <div class="set">
+      <div class="s-row"><span class="si">${ic('bell', 18)}</span><span>Push notifications</span><button type="button" class="sw${S.notif ? ' on' : ''}" data-act="notif" role="switch" aria-checked="${S.notif}" aria-label="Push notifications"></button></div>
+      <div class="s-row"><span class="si">${ic('dl', 18)}</span><span>Offline floor plan</span><em>Ready</em></div>
+      <button type="button" data-act="lang"><span class="si">${ic('globe', 18)}</span><span>Language</span><em>English</em>${ic('chevR', 16)}</button>
+      <button type="button" data-act="info" data-arg="venue"><span class="si">${ic('pin', 18)}</span><span>Venue &amp; travel</span>${ic('chevR', 16)}</button>
+      <button type="button" data-act="info" data-arg="about"><span class="si">${ic('info', 18)}</span><span>About this prototype</span>${ic('chevR', 16)}</button>
+    </div><div style="height:24px"></div>`;
+}
+function openBadge() {
+  openSheet(`<h3>Visitor badge</h3><div style="display:grid;justify-items:center;gap:12px;padding:6px 0 4px"><div class="qrw" style="width:190px;height:190px;padding:14px;border-radius:22px">${qrSVG('ASDA2027-PROTOTYPE-VISITOR-0001')}</div>
+    <b style="font:800 1.2rem var(--display);font-stretch:118%">Guest Visitor</b><span style="color:var(--mut);font-size:.84rem;text-align:center">Trade visitor · ASDA 2027<br>Show this code at the entrance for fast access.</span></div>
+    <p class="fine" style="margin:14px 0 0;text-align:center">Sample badge. Registration and badge data would connect to the organiser’s registration system.</p>`);
+}
+function openNotifs() {
+  S.unread = 0; if (S.tab === 'home') renderHome();
+  openSheet(`<h3>Notifications</h3>${NOTIFS.map(n => `<div class="nt${n.u ? ' u' : ''}"><i></i><div><b>${esc(n.t)}</b><span>${esc(n.b)}</span><em>${n.w}</em></div></div>`).join('')}
+    <button type="button" class="wide-btn ghost" data-act="pushDemo">${ic('bell', 18)}Send a sample push notification</button>`);
+}
+function openInfo(k) {
+  if (k === 'venue') push('Venue & travel', `<div class="ex-hero" style="--c:#4b6bff"><span class="logo big" style="--c:#8ea2ff">${ic('pin', 28)}</span><h2>Arena Zagreb</h2><div class="tags"><span class="pill">Zagreb, Croatia</span><span class="pill">27–29 April 2027</span></div></div>
+    <section class="blk"><h3>The venue</h3><p>Arena Zagreb opened in 2008 and is the largest sports arena in Croatia. ASDA 2027 uses it for the exhibition floor, the conference programme and official delegation visits.</p></section>
+    <section class="blk"><h3>Inside the hall</h3><div class="kv"><div><span>Entrance &amp; registration</span><b>South side</b></div><div><span>Conference Hall</span><b>North side</b></div><div><span>Info Desk · Café · First Aid</span><b>Near the entrance</b></div></div>
+      <button type="button" class="wide-btn" data-act="tab" data-arg="map">${ic('map', 18)}Open the floor plan</button>
+      <a class="wide-btn ghost" href="https://www.adriaticseadefense.com/location/" target="_blank" rel="noopener">${ic('globe', 18)}Location details on the event site</a></section>
+    <p class="fine">Hall layout shown in this prototype is illustrative. Travel, parking and opening-hours information would be supplied by the organiser.</p>`);
+  else push('About this prototype', `<section class="blk"><h3>What this is</h3><p>A clickable prototype of a white-label “ASDA 2027” event app, prepared by PyTech Digital for TNT Productions. It shows the experience visitors would get on iPhone and Android.</p></section>
+    <section class="blk"><h3>What is real, what is sample</h3><ul class="ticks"><li>${ic('check', 17, 2.2)}Event name, dates, venue and themes are taken from the official ASDA site.</li><li>${ic('check', 17, 2.2)}Exhibitors, stands, agenda items and the hall layout are invented sample data.</li><li>${ic('check', 17, 2.2)}“ExpoFP Live” loads ExpoFP’s own public demo event through their official SDK.</li></ul></section>
+    <section class="blk"><h3>In the production app</h3><p>The floor plan is rendered by ExpoFP’s native SDKs and the exhibitor directory stays in sync with your ExpoFP account — including offline use inside the hall.</p>
+      <a class="wide-btn ghost" href="https://www.pytechdigital.com" target="_blank" rel="noopener">${ic('globe', 18)}pytechdigital.com</a></section>`);
+}
+let pushT;
+function pushDemo() {
+  closeSheet(); const p = $('#push');
+  p.innerHTML = `<span class="ai">A</span><span><small><span>ASDA 2027</span><span>now</span></small><b>Starting in 15 minutes</b><span>Live demo: Coastal surveillance systems — Demo Zone. Tap to view.</span></span>`;
+  setTimeout(() => p.classList.add('on'), 350); clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('on'), 6500);
+}
+$('#push').addEventListener('click', () => { $('#push').classList.remove('on'); S.day = 0; go('agenda'); setTimeout(() => openSes('s6'), 350); });
+
+/* ---------- floor plan (sample hall) ---------- */
+const COLS = [[60, 190], [290, 180], [530, 180], [750, 190]], ROWS = [310, 500, 690, 880], BH = 150;
+const SPLIT = { A: [1, 2, 1, 2], B: [2, 1, 2, 1], C: [1, 2, 1, 2], D: [2, 1, 1, 1] };
+const BOOTHS = [];
+'ABCD'.split('').forEach((L, r) => { let n = 1; SPLIT[L].forEach((k, c) => { const [x, w] = COLS[c];
+  if (k === 1) BOOTHS.push({ id: L + n++, x, y: ROWS[r], w, h: BH });
+  else { const hw = (w - 10) / 2; BOOTHS.push({ id: L + n++, x, y: ROWS[r], w: hw, h: BH }, { id: L + n++, x: x + hw + 10, y: ROWS[r], w: hw, h: BH }); } }); });
+const AREAS = [
+  { id: 'CONF', n: 'Conference Hall', x: 60, y: 60, w: 380, h: 180 }, { id: 'DEMO', n: 'Demo Zone', x: 470, y: 60, w: 220, h: 180 }, { id: 'MEDIA', n: 'Media Centre', x: 720, y: 60, w: 220, h: 180 },
+  { id: 'REG', n: 'Registration', x: 60, y: 1080, w: 230, h: 150 }, { id: 'INFO', n: 'Info Desk', x: 320, y: 1080, w: 130, h: 150 }, { id: 'CAFE', n: 'Café', x: 560, y: 1080, w: 200, h: 150 }, { id: 'AID', n: 'First Aid', x: 790, y: 1080, w: 150, h: 150 }
+];
+const boothById = Object.fromEntries(BOOTHS.map(b => [b.id, b])), areaById = Object.fromEntries(AREAS.map(a => [a.id, a]));
+function wrap(name, w, fs) { const max = Math.max(5, Math.floor(w / (fs * .56))), words = name.split(' '), lines = []; let cur = '';
+  for (const wd of words) { if ((cur + ' ' + wd).trim().length > max && cur) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); } if (cur) lines.push(cur); return lines.slice(0, 3); }
+function planSVG() {
+  const booths = BOOTHS.map(b => { const e = exByBooth[b.id], cx = b.x + b.w / 2, lines = wrap(e.name, b.w - 12, 14);
+    return `<g class="booth" data-booth="${b.id}" style="--c:${THEMES[e.theme].c}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="9"/>
+      <text class="bn" x="${cx}" y="${b.y + 46}">${b.id}</text>${lines.map((l, i) => `<text class="bl" x="${cx}" y="${b.y + 78 + i * 18}">${esc(l)}</text>`).join('')}
+      <path class="fav" transform="translate(${b.x + b.w - 26} ${b.y + 8}) scale(.8)" d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.800z"/></g>`; }).join('');
+  const areas = AREAS.map(a => { const ls = a.w < 160 ? a.n.split(' ') : [a.n];
+    return `<g class="area" data-area="${a.id}"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="12"/>${ls.map((l, i) => `<text x="${a.x + a.w / 2}" y="${a.y + a.h / 2 + 7 + (i - (ls.length - 1) / 2) * 25}">${esc(l)}</text>`).join('')}</g>`; }).join('');
+  return `<svg id="plan" viewBox="0 0 1000 1300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sample hall floor plan"><g id="pz">
+    <rect class="hall" x="30" y="30" width="940" height="1240" rx="30"/><path d="M452 1270h96" stroke="#0b1329" stroke-width="8"/>
+    <path class="aisle" d="M500 275V1240M60 275h880M60 480h880M60 670h880M60 860h880M60 1055h880M270 290v750M730 290v750"/>
+    ${areas}${booths}<g class="ent"><text x="500" y="1296">ENTRANCE</text></g><g id="routeLayer"></g>
+    <g class="you" transform="translate(500 1238)"><circle class="halo" r="30"/><circle class="dot" r="12"/></g></g></svg>`;
+}
+const view = { k: 1, x: 0, y: 0 };
+let svg, pz;
+function applyView(anim) { pz.classList.toggle('anim', !!anim); pz.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.k})`; svg.classList.toggle('zoomed', view.k >= 1.7); }
+function visH() { // visible plan height in viewBox units (the stand card covers the bottom of the plan when open)
+  const c = $('#mapCard'), a = $('#planArea'); if (!c || !a || !c.classList.contains('on') || !a.offsetHeight) return 1300;
+  const r = a.getBoundingClientRect(), sc = r.height / a.offsetHeight;
+  return Math.max(500, Math.min(1300, toUnits(r.left, r.bottom - (c.offsetHeight + 18) * sc).y));
+}
+function clampView() {
+  const H = visH(); view.k = Math.max(.82, Math.min(4.5, view.k)); const w = 1000 * view.k, h = 1300 * view.k;
+  view.x = w <= 1000 ? (1000 - w) / 2 : Math.min(0, Math.max(1000 - w, view.x));
+  view.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, view.y));
+}
+function toUnits(cx, cy) { const m = svg.getScreenCTM(); if (!m) return { x: 500, y: 650 }; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; }
+function zoomAt(u, f, anim) { const wx = (u.x - view.x) / view.k, wy = (u.y - view.y) / view.k; view.k = Math.max(.82, Math.min(4.5, view.k * f)); view.x = u.x - wx * view.k; view.y = u.y - wy * view.k; clampView(); applyView(anim); }
+function focusRect(r, k) { view.k = k || 2.1; view.x = 500 - (r.x + r.w / 2) * view.k; view.y = visH() / 2 - (r.y + r.h / 2) * view.k; clampView(); applyView(true); }
+function resetView() { view.k = 1; view.x = 0; view.y = 0; applyView(true); }
+function markBooths() {
+  $$('.booth', svg).forEach(g => { const e = exByBooth[g.dataset.booth];
+    g.classList.toggle('dim', S.planTheme !== 'all' && e.theme !== S.planTheme); g.classList.toggle('sel', S.sel === g.dataset.booth); g.classList.toggle('isfav', S.favEx.has(e.id)); });
+  $$('.area', svg).forEach(g => g.classList.toggle('sel', S.sel === g.dataset.area));
+}
+function routeInfo(t) {
+  const sx = 500, sy = 1238, bx = t.x + t.w / 2; let ay, ey;
+  if (t.y >= 1080) { ay = 1055; ey = t.y; } else if (t.y < 300) { ay = 275; ey = t.y + t.h; } else { ay = t.y + t.h + 20; ey = t.y + t.h; }
+  const pts = [[sx, sy], [sx, ay], [bx, ay], [bx, ey]], len = Math.abs(sy - ay) + Math.abs(bx - sx) + Math.abs(ay - ey), m = Math.round(len * .085 / 5) * 5;
+  return { d: 'M' + pts.map(p => p.join(' ')).join('L'), len, m, min: Math.max(1, Math.round(m / 70)), end: pts[3] };
+}
+function drawRoute() {
+  const L = $('#routeLayer'); if (!L) return;
+  if (!S.route) { L.innerHTML = ''; return; }
+  const r = routeInfo(boothById[S.route] || areaById[S.route]);
+  L.innerHTML = `<path class="rt" style="--len:${Math.ceil(r.len)}" d="${r.d}"/><path class="rt2" d="${r.d}"/><circle class="rt-end" cx="${r.end[0]}" cy="${r.end[1]}" r="11"/>`;
+}
+function mapCard() {
+  const c = $('#mapCard'); if (!c) return;
+  if (!S.sel) { c.classList.remove('on'); return; }
+  const b = boothById[S.sel], a = areaById[S.sel], e = b && exByBooth[S.sel], routed = S.route === S.sel, r = routed ? routeInfo(b || a) : null;
+  const head = e ? `<span class="logo" style="--c:${THEMES[e.theme].c}">${initials(e.name)}</span><span class="r-main"><b>${esc(e.name)}</b><i>Stand ${e.booth} · ${THEMES[e.theme].n}</i></span>`
+    : `<span class="logo" style="--c:#8ea2ff">${ic('pin', 20)}</span><span class="r-main"><b>${esc(a.n)}</b><i>Visitor services</i></span>`;
+  c.innerHTML = `<div class="mc-top">${head}<button type="button" class="mc-x" data-act="deselect" aria-label="Close">${ic('close', 16, 2.2)}</button></div>
+    ${routed ? `<div class="mc-route">${ic('route', 18)}<span>From <b>entrance</b> · <b>${r.m} m</b> · <b>${r.min} min</b> walk</span><button type="button" data-act="endRoute">End</button></div>` : ''}
+    <div class="mc-btns">${e ? `<button type="button" data-act="ex" data-arg="${e.id}">${ic('info', 17)}Details</button>` : '<span></span>'}
+      <button type="button" class="pri" data-act="routeSel">${ic('route', 17)}${routed ? 'Re-centre' : 'Directions'}</button>
+      ${e ? `<button type="button" class="star${S.favEx.has(e.id) ? ' on' : ''}" data-act="favEx" data-arg="${e.id}" aria-label="Save">${ic('star', 20)}</button>` : '<span></span>'}</div>`;
+  c.classList.add('on');
+}
+function select(id, focus) {
+  S.sel = id; if (S.route && S.route !== id) S.route = null; markBooths(); drawRoute(); mapCard();
+  if (focus && id) focusRect(boothById[id] || areaById[id]); else if (!id && view.k < 1) resetView(); else { clampView(); applyView(true); }
+}
+function startRoute(id) {
+  if (!id) return; S.sel = id; S.route = id; markBooths(); drawRoute(); mapCard();
+  const t = boothById[id] || areaById[id], H = visH(), x0 = Math.min(500, t.x) - 60, x1 = Math.max(500, t.x + t.w) + 60, y0 = Math.min(t.y, 1238) - 30, y1 = 1290;
+  view.k = Math.max(.82, Math.min(2.2, 1000 / (x1 - x0), H / (y1 - y0))); view.x = 500 - (x0 + x1) / 2 * view.k; view.y = H / 2 - (y0 + y1) / 2 * view.k; clampView(); applyView(true);
+}
+function planSearch(q) {
+  const box = $('#pRes'); q = q.trim().toLowerCase(); if (!q) { box.hidden = true; return; }
+  const ex = EX.filter(e => (e.name + ' ' + e.booth).toLowerCase().includes(q)).slice(0, 6).map(e => `<button type="button" data-act="pick" data-arg="${e.booth}"><span class="logo" style="--c:${THEMES[e.theme].c};width:30px;height:30px;border-radius:9px;font-size:.62rem">${initials(e.name)}</span>${esc(e.name)}<i>${e.booth}</i></button>`);
+  const ar = AREAS.filter(a => a.n.toLowerCase().includes(q)).map(a => `<button type="button" data-act="pick" data-arg="${a.id}">${ic('pin', 18)}${esc(a.n)}<i>Service</i></button>`);
+  box.innerHTML = ex.concat(ar).join('') || '<button type="button" disabled style="color:var(--mut)">No match on the plan</button>'; box.hidden = false;
+}
+let mapBuilt = false;
+function renderMap() {
+  if (mapBuilt) { markBooths(); mapCard(); return; }
+  mapBuilt = true;
+  $('#v-map').innerHTML = `<div class="map-wrap">
+    <div class="map-top"><div class="seg" id="planSeg"><button type="button" data-act="mode" data-arg="sample" class="on">Sample hall</button><button type="button" data-act="mode" data-arg="live"><i class="livedot"></i>ExpoFP Live</button></div></div>
+    <div class="plan-box" id="planBox">
+      <div class="p-row"><div class="p-search search">${ic('search', 18)}<input id="pQ" type="search" placeholder="Find exhibitor or stand" autocomplete="off" aria-label="Search the floor plan"><div class="p-res" id="pRes" hidden></div></div>
+        <div class="zoom"><button type="button" data-act="zoom" data-arg="out" aria-label="Zoom out">${ic('minus', 18, 2.2)}</button><button type="button" data-act="zoom" data-arg="in" aria-label="Zoom in">${ic('plus', 18, 2.2)}</button><button type="button" data-act="zoom" data-arg="fit" aria-label="Fit plan">${ic('fit', 17, 2)}</button></div></div>
+      <div class="plan-area" id="planArea">${planSVG()}<div class="mapcard" id="mapCard"></div></div>
+      <div class="legend"><div class="chips" id="planChips">${themeChips(S.planTheme, 'planTheme')}</div></div>
+    </div>
+    <div class="live-box" id="liveBox" hidden>
+      <div class="live-strip" id="liveStrip"><i class="livedot"></i><span>Connecting to ExpoFP…</span></div>
+      <div class="live-chips"><div class="chips" id="liveChips"></div></div>
+      <div class="live-frame" id="liveFrame"><div class="live-over" id="liveOver"><div class="spin"></div><b>Loading ExpoFP demo plan</b><span>Fetching the live floor plan from ExpoFP…</span></div></div>
+    </div></div>`;
+  svg = $('#plan'); pz = $('#pz');
+  const area = $('#planArea'), ptrs = new Map(); let moved = 0, pinch = 0, downAt = 0;
+  area.addEventListener('pointerdown', ev => { if (ev.target.closest('.mapcard')) return; ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); moved = 0; downAt = performance.now(); pz.classList.remove('anim');
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } try { area.setPointerCapture(ev.pointerId); } catch (e) {} });
+  area.addEventListener('pointermove', ev => {
+    const p = ptrs.get(ev.pointerId); if (!p) return;
+    if (ptrs.size === 1) { const a = toUnits(p.x, p.y), b = toUnits(ev.clientX, ev.clientY); view.x += b.x - a.x; view.y += b.y - a.y; moved += Math.abs(ev.clientX - p.x) + Math.abs(ev.clientY - p.y); clampView(); applyView(); }
+    p.x = ev.clientX; p.y = ev.clientY;
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoomAt(toUnits((a.x + b.x) / 2, (a.y + b.y) / 2), dist / pinch); pinch = dist; moved += 10; }
+  });
+  const up = ev => { if (!ptrs.has(ev.pointerId)) return; ptrs.delete(ev.pointerId); pinch = 0;
+    if (moved < 8 && performance.now() - downAt < 600) { const el = document.elementFromPoint(ev.clientX, ev.clientY), g = el && el.closest('[data-booth],[data-area]');
+      if (g) select(g.dataset.booth || g.dataset.area, view.k < 1.6); else if (el && el.closest('#plan')) select(null); } };
+  area.addEventListener('pointerup', up); area.addEventListener('pointercancel', ev => { ptrs.delete(ev.pointerId); pinch = 0; });
+  area.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(toUnits(ev.clientX, ev.clientY), ev.deltaY < 0 ? 1.18 : 1 / 1.18); }, { passive: false });
+  $('#pQ').addEventListener('input', ev => planSearch(ev.target.value));
+  $('#pQ').addEventListener('blur', () => setTimeout(() => { const b = $('#pRes'); if (b) b.hidden = true; }, 220));
+  markBooths(); applyView();
+}
+function setMode(m) {
+  S.planMode = m; $$('#planSeg button').forEach(b => b.classList.toggle('on', b.dataset.arg === m));
+  $('#planBox').hidden = m !== 'sample'; $('#liveBox').hidden = m !== 'live';
+  if (m === 'live') startLive();
+}
+
+/* ---------- ExpoFP live (official JS SDK inside live.html) ---------- */
+let live = { state: 'idle', frame: null, timer: 0 };
+function liveMsg(html, spin) { const o = $('#liveOver'); o.hidden = false; o.innerHTML = (spin ? '<div class="spin"></div>' : '') + html; }
+function startLive() {
+  if (live.state === 'ready' || live.state === 'loading') return;
+  live.state = 'loading'; $('#liveStrip').innerHTML = '<i class="livedot"></i><span>Connecting to ExpoFP…</span>'; $('#liveChips').innerHTML = '';
+  liveMsg('<b>Loading ExpoFP demo plan</b><span>Fetching the live floor plan from ExpoFP…</span>', true);
+  if (live.frame) live.frame.remove();
+  const f = document.createElement('iframe'); f.title = 'ExpoFP live demo floor plan'; f.src = 'live.html?consent=denied'; f.setAttribute('allow', 'clipboard-read; clipboard-write; geolocation'); live.frame = f; $('#liveFrame').appendChild(f);
+  clearTimeout(live.timer); live.timer = setTimeout(() => { if (live.state === 'loading') liveFail('The ExpoFP plan did not respond in time.'); }, 20000);
+}
+function liveFail(why) {
+  live.state = 'error'; clearTimeout(live.timer);
+  $('#liveStrip').innerHTML = `${ic('info', 18)}<span>ExpoFP Live connects to ExpoFP’s servers — not available in this preview.</span>`;
+  liveMsg(`<b>Live plan can’t load in this preview</b><span>This tab loads ExpoFP’s public demo event straight from ExpoFP, and this preview blocks outside content. Open the hosted demo link to see it running — the sample hall here shows the same interactions.</span>
+    <a href="https://demo.expofp.com/" target="_blank" rel="noopener">Open ExpoFP’s demo plan in a new tab</a><button type="button" class="wide-btn ghost" style="width:auto;padding:0 18px;height:42px" data-act="liveRetry">Try again</button>`);
+  try { console.info('ExpoFP live:', why); } catch (e) {}
+}
+addEventListener('message', ev => {
+  const d = ev.data; if (!d || d.source !== 'asda-expofp' || !live.frame || ev.source !== live.frame.contentWindow) return;
+  if (d.type === 'ready') {
+    live.state = 'ready'; clearTimeout(live.timer); $('#liveOver').hidden = true;
+    $('#liveStrip').innerHTML = `<i class="livedot"></i><span><b>Live from ExpoFP</b> · demo event · ${d.exhibitorCount} exhibitors · ${d.boothCount} booths. The buttons below are native app controls driving the ExpoFP plan.</span>`;
+    const pick = (d.exhibitors || []).filter(x => x.booth).slice(0, 14);
+    $('#liveChips').innerHTML = pick.map(x => `<button type="button" class="chip" data-act="liveEx" data-arg="${esc(x.name)}">${esc(x.name)}</button>`).join('');
+  } else if (d.type === 'error') liveFail(d.message || 'The ExpoFP SDK could not be loaded.');
+  else if (d.type === 'booth' && d.name) toast('ExpoFP booth ' + d.name);
+});
+function liveEx(name) { try { live.frame.contentWindow.fp.selectExhibitor(name); toast('Showing ' + name); } catch (e) { toast('Could not reach the plan'); } }
+
+/* ---------- actions ---------- */
+function favEx(id) { const on = !S.favEx.has(id); on ? S.favEx.add(id) : S.favEx.delete(id); persist(); toast(on ? 'Saved to My ASDA' : 'Removed from saved');
+  RENDER[S.tab](); if (S.tab === 'exhibitors') {} refreshExPage(); if (mapBuilt) { markBooths(); mapCard(); } }
+function favSes(id) { const on = !S.favSes.has(id); on ? S.favSes.add(id) : S.favSes.delete(id); persist(); toast(on ? 'Added to my agenda' : 'Removed from my agenda'); if (S.tab !== 'map') RENDER[S.tab](); refreshExPage(); }
+const ACT = {
+  tab: a => go(a), back: () => pop(), bell: openNotifs, badge: openBadge, info: k => openInfo(k), pushDemo, ex: id => openEx(id), ses: id => openSes(id),
+  favEx, favSes: (id, el) => { favSes(id); if (el.dataset.close) closeSheet(); },
+  theme: t => { S.exTheme = t; S.exQ = ''; go('exhibitors'); }, exTheme: t => { S.exTheme = t; renderEx(); },
+  day: i => { S.day = +i; renderAgenda(); }, notif: () => { S.notif = !S.notif; renderMe(); toast(S.notif ? 'Notifications on' : 'Notifications off'); },
+  lang: () => openSheet(`<h3>Language</h3><div class="set" style="margin:0"><div class="s-row"><span>English</span>${ic('check', 18, 2.4)}</div><div class="s-row"><span>Hrvatski</span><em>In the production app</em></div></div><p class="fine" style="margin:14px 0 0">The production app can ship in English and Croatian, switching with the phone’s language.</p>`),
+  locate: id => { go('map'); setMode('sample'); select(exById[id].booth, true); }, route: id => { go('map'); setMode('sample'); startRoute(exById[id].booth); },
+  area: id => { closeSheet(); go('map'); setMode('sample'); select(id, true); },
+  meet: id => toast('Meeting request sent (sample)'),
+  mode: m => setMode(m), live: () => { go('map'); setMode('live'); }, liveRetry: () => { live.state = 'idle'; startLive(); }, liveEx,
+  zoom: d => { if (d === 'fit') return resetView(); zoomAt({ x: 500, y: 560 }, d === 'in' ? 1.5 : 1 / 1.5, true); },
+  planTheme: t => { S.planTheme = t; $('#planChips').innerHTML = themeChips(t, 'planTheme'); markBooths(); },
+  deselect: () => select(null), endRoute: () => { S.route = null; drawRoute(); mapCard(); if (view.k < 1) resetView(); else { clampView(); applyView(true); } }, routeSel: () => startRoute(S.sel),
+  pick: id => { $('#pQ').value = ''; $('#pRes').hidden = true; select(id, true); }
+};
+$('#app').addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act]; if (fn) { ev.preventDefault(); fn(el.dataset.arg, el); }
+});
+$('#app').addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button][data-act]')) { ev.preventDefault(); ev.target.click(); } });
+$('#app').addEventListener('input', ev => { const id = ev.target.dataset && ev.target.dataset.note; if (id) { S.notes[id] = ev.target.value; persist(); } });
+$('#scrim').addEventListener('click', closeSheet);
+
+/* ---------- outside the phone: platform toggle, guided demo, QR, scaling ---------- */
+$$('.os button').forEach(b => b.addEventListener('click', () => { document.body.dataset.os = b.dataset.os; $$('.os button').forEach(x => x.classList.toggle('on', x === b)); }));
+const DEMO = {
+  booth: () => { go('map'); setMode('sample'); S.route = null; resetView(); setTimeout(() => select('B6', true), 450); },
+  route: () => { go('map'); setMode('sample'); setTimeout(() => startRoute('A1'), 350); },
+  live: () => ACT.live(),
+  save: () => { go('exhibitors'); setTimeout(() => { openEx('tid'); setTimeout(() => { if (!S.favEx.has('tid')) favEx('tid'); }, 700); }, 350); },
+  push: () => { go('home'); pushDemo(); }
+};
+$('#try').addEventListener('click', ev => { const b = ev.target.closest('[data-demo]'); if (b) { $('#splash').classList.add('off'); DEMO[b.dataset.demo](); } });
+$$('#try button').forEach(b => b.insertAdjacentHTML('beforeend', ic('chevR', 16, 2)));
+function fit() {
+  const st = $('#stage').getBoundingClientRect(), small = innerWidth <= 520;
+  document.documentElement.style.setProperty('--s', small ? 1 : Math.max(.45, Math.min(1, (st.height - 28) / 868, (innerWidth - 32) / 414)).toFixed(4));
+}
+addEventListener('resize', fit); fit();
+try { $('#qr').innerHTML = qrSVG(location.href.split('#')[0]); } catch (e) {}
+
+/* ---------- boot ---------- */
+function start(prev) {
+  const st = Object.assign({}, load(), prev || {});
+  S.favEx = new Set(st.favEx || []); S.favSes = new Set(st.favSes || []); S.notes = st.notes || {}; if (st.day != null) S.day = st.day;
+  const h = (location.hash || '').slice(1);
+  go(RENDER[h] ? h : (st.tab && RENDER[st.tab] ? st.tab : 'home'));
+  setInterval(() => { const c = $('#homeCd'); if (c && S.tab === 'home') c.innerHTML = cdHTML(); }, 30000);
+  setTimeout(() => $('#splash').classList.add('off'), 1900);
+  addEventListener('hashchange', () => { const t = location.hash.slice(1); if (RENDER[t] && t !== S.tab) go(t); });
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(snap);
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
