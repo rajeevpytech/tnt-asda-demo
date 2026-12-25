@@ -2,7 +2,7 @@
 
 Two static demos prepared by PyTech Digital Pvt. Ltd. as a proposal for TNT Productions, LLC.
 
-- `website/` is a design concept for a redesigned tntexpo.com. It is not the official TNT Productions website.
+- The repository root is a design concept for a redesigned tntexpo.com. It is not the official TNT Productions website.
 - `app/` is a clickable prototype of a white-label ASDA 2027 event app. Exhibitors and agenda are sample data; it is not an official ASDA app.
 
 Both are plain HTML, CSS and JavaScript with no build step.
